@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+:root {
+  color-scheme: dark;
+  --bg-primary: #0b1020;
+  --bg-secondary: #111827;
+  --accent-lime: #c6f36b;
+  --accent-cyan: #75d7e8;
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+}
+
+html,
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle architectural grid texture */
+.bg-grid-navy {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.glass-panel {
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.88) 0%, rgba(11, 16, 32, 0.92) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  backdrop-filter: blur(14px);
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-lime-electric px-5 py-2.5 text-sm font-semibold text-navy transition hover:bg-lime-soft active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-medium text-ink transition hover:border-cyan-soft/40 hover:bg-white/10 active:scale-[0.98];
+}
+
+.input-field {
+  @apply w-full rounded-xl border border-navy-border bg-navy/80 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-dim focus:border-lime-electric/70 focus:outline-none focus:ring-2 focus:ring-lime-electric/15;
+}
+
+.badge {
+  @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-wide;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* MapLibre dark popup tweak */
+.maplibregl-popup-content {
+  background: #111827 !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-radius: 12px !important;
+  padding: 12px !important;
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.65) !important;
+}
+.maplibregl-popup-tip {
+  border-top-color: #111827 !important;
+}

@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "SHORLESS",
+    "slug": "shorless",
+    "version": "1.0.0",
+    "scheme": "shorless",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B1020",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SHORLESS uses approximate location only when you choose to tag a noise disturbance."
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "SHORLESS uses the microphone only during active noise measurements initiated by you."
+        }
+      ]
+    ]
+  }
+}
