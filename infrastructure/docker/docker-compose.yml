@@ -25,7 +25,7 @@ services:
       context: ../..
       dockerfile: infrastructure/docker/Dockerfile.api
     env_file:
-      - ../../.env.example
+      - ../../.env.production
     environment:
       DATABASE_URL: postgresql+psycopg://shorless:shorless_dev_password@postgres:5432/shorless
       REDIS_URL: redis://redis:6379/0
@@ -44,8 +44,10 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/docker/Dockerfile.web
+    env_file:
+      - ../../.env.production
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NEXT_PUBLIC_API_URL: http://api:8000/api/v1
     ports:
       - "3000:3000"
     depends_on:

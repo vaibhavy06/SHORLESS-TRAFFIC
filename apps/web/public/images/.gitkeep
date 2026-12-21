@@ -1,0 +1,20 @@
+# Image Directory
+
+Place licensed images in this directory.
+
+Recommended structure:
+- vehicles/
+  - motorcycle-exhaust.jpg
+  - car-exhaust.jpg
+  - truck-noise.jpg
+  - bus-noise.jpg
+  - scooter-exhaust.jpg
+- traffic-police/
+  - officer-directing.jpg
+  - traffic-stop.jpg
+  - checkpoint.jpg
+  - vehicle-inspection.jpg
+- urban/
+  - residential-street.jpg
+  - commercial-area.jpg
+  - school-zone.jpg

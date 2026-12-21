@@ -2,9 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Clock, ExternalLink, MessageSquarePlus } from "lucide-react";
+import { Clock, ExternalLink, MessageSquarePlus, Search, Filter, X } from "lucide-react";
 import { API_URL, apiFetch, CATEGORY_LABELS, STATUS_BADGE_CLASSES, STATUS_LABELS } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { LoadingState } from "@/components/LoadingState";
+import { EmptyState } from "@/components/EmptyState";
 
 interface ComplaintDetail {
   id: string;
@@ -27,6 +29,9 @@ export default function ComplaintsTrackingPage() {
   const [selected, setSelected] = useState<ComplaintDetail | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
   const load = () => {
     if (!user) return;
@@ -36,6 +41,25 @@ export default function ComplaintsTrackingPage() {
         if (res.items.length > 0 && !selected) setSelected(res.items[0]);
       })
       .catch(() => {});
+  };
+
+  const filteredItems = items.filter((item) => {
+    const matchesSearch =
+      searchTerm === "" ||
+      item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.reference_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.locality.toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchesStatus = statusFilter === "all" || item.status === statusFilter;
+    const matchesCategory = categoryFilter === "all" || item.category === categoryFilter;
+
+    return matchesSearch && matchesStatus && matchesCategory;
+  });
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setStatusFilter("all");
+    setCategoryFilter("all");
   };
 
   useEffect(() => {
@@ -59,7 +83,7 @@ export default function ComplaintsTrackingPage() {
     }
   };
 
-  if (loading) return <div className="mx-auto max-w-6xl px-4 py-16 text-sm text-ink-muted">Loading...</div>;
+  if (loading) return <LoadingState message="Loading your complaints..." />;
   if (!user) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
@@ -80,14 +104,74 @@ export default function ComplaintsTrackingPage() {
         <Link href="/app/report" className="btn-primary !py-2 text-xs">New report</Link>
       </div>
 
+      {/* Search and Filters */}
+      <div className="mt-6 space-y-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search by title, ID, or locality..."
+            className="input-field pl-10"
+          />
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <div className="flex items-center gap-2">
+            <Filter className="h-4 w-4 text-ink-dim" />
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="input-field !py-2 !px-3 text-xs"
+            >
+              <option value="all">All Statuses</option>
+              {Object.entries(STATUS_LABELS).map(([key, label]) => (
+                <option key={key} value={key} className="bg-navy">
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="input-field !py-2 !px-3 text-xs"
+            >
+              <option value="all">All Categories</option>
+              {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
+                <option key={key} value={key} className="bg-navy">
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {(searchTerm || statusFilter !== "all" || categoryFilter !== "all") && (
+            <button
+              onClick={clearFilters}
+              className="btn-secondary !py-2 !px-3 text-xs"
+            >
+              <X className="h-3.5 w-3.5" /> Clear filters
+            </button>
+          )}
+        </div>
+        <p className="text-xs text-ink-dim">
+          Showing {filteredItems.length} of {items.length} complaints
+        </p>
+      </div>
+
       <div className="mt-8 grid gap-6 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-5">
-          {items.length === 0 ? (
-            <div className="glass-panel rounded-2xl p-8 text-center text-sm text-ink-dim">
-              No complaints submitted yet.
-            </div>
+          {filteredItems.length === 0 ? (
+            <EmptyState
+              icon="file"
+              title={items.length === 0 ? "No complaints yet" : "No matching complaints"}
+              description={items.length === 0 ? "You haven't submitted any reports yet." : "Try adjusting your search or filters."}
+              actionLabel="Create new report"
+              actionHref="/app/report"
+            />
           ) : (
-            items.map((c) => (
+            filteredItems.map((c) => (
               <button
                 key={c.id}
                 onClick={() => setSelected(c)}

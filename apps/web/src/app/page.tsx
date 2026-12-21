@@ -19,6 +19,12 @@ import {
 import { apiFetch } from "@/lib/api";
 import { NoiseMap, type MapComplaint, type MapHotspot } from "@/components/NoiseMap";
 import { LiveNoiseMeter } from "@/components/LiveNoiseMeter";
+import { LoadingState } from "@/components/LoadingState";
+import { ModifiedVehicleIllustration } from "@/components/illustrations/ModifiedVehicleIllustration";
+import { CarExhaustIllustration } from "@/components/illustrations/CarExhaustIllustration";
+import { TruckNoiseIllustration } from "@/components/illustrations/TruckNoiseIllustration";
+import { BusNoiseIllustration } from "@/components/illustrations/BusNoiseIllustration";
+import { VehicleImage } from "@/components/ImageSwitcher";
 
 interface CommunitySummary {
   total_reports: number;
@@ -33,8 +39,10 @@ export default function HomePage() {
   const [hotspots, setHotspots] = useState<MapHotspot[]>([]);
   const [complaints, setComplaints] = useState<MapComplaint[]>([]);
   const [summary, setSummary] = useState<CommunitySummary | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     Promise.allSettled([
       apiFetch<MapHotspot[]>("/map/hotspots"),
       apiFetch<MapComplaint[]>("/map/complaints?limit=60"),
@@ -43,6 +51,7 @@ export default function HomePage() {
       if (h.status === "fulfilled") setHotspots(h.value);
       if (c.status === "fulfilled") setComplaints(c.value);
       if (s.status === "fulfilled") setSummary(s.value);
+      setLoading(false);
     });
   }, []);
 
@@ -54,12 +63,12 @@ export default function HomePage() {
       {/* HERO */}
       <section className="bg-grid-navy relative border-b border-white/[0.06]">
         <div className="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 lg:px-8 lg:pt-24">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55 }}
-              className="lg:col-span-6"
+              className="lg:col-span-1"
             >
               <span className="badge border-lime-electric/30 bg-lime-electric/10 text-lime-electric">
                 Kanpur Pilot · Civic Acoustic Intelligence
@@ -114,10 +123,21 @@ export default function HomePage() {
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="lg:col-span-6 relative"
+              className="lg:col-span-1 relative"
             >
-              <NoiseMap hotspots={hotspots} complaints={complaints} heightClass="h-[440px]" />
-              <div className="mt-4 sm:absolute sm:-bottom-6 sm:-left-6 sm:mt-0 sm:w-72">
+              {loading ? (
+                <div className="glass-panel rounded-2xl h-[440px] flex items-center justify-center">
+                  <LoadingState message="Loading map data..." size="lg" />
+                </div>
+              ) : (
+                <NoiseMap hotspots={hotspots} complaints={complaints} heightClass="h-[440px]" />
+              )}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+                className="mt-4 sm:absolute sm:-bottom-6 sm:-left-6 sm:mt-0 sm:w-72"
+              >
                 <div className="glass-panel rounded-2xl p-4 shadow-glow-cyan">
                   <div className="flex items-center justify-between text-[11px] text-ink-muted">
                     <span className="inline-flex items-center gap-1.5">
@@ -138,7 +158,7 @@ export default function HomePage() {
                     Microphone stays off until you explicitly start a measurement.
                   </p>
                 </div>
-              </div>
+              </motion.div>
             </motion.div>
           </div>
         </div>
@@ -146,18 +166,26 @@ export default function HomePage() {
 
       {/* PROBLEM & WORKFLOW */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <span className="text-xs font-semibold uppercase tracking-widest text-cyan-soft">
-            How SHORLESS Works
-          </span>
-          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            From fleeting disturbance to structured civic evidence
-          </h2>
-          <p className="mt-3 text-ink-muted">
-            Urban noise often disappears before it can be documented. SHORLESS gives residents a
-            rigorous, privacy-preserving workflow to measure, report, cluster, and track recurring
-            disruptions.
-          </p>
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-widest text-cyan-soft">
+              How SHORLESS Works
+            </span>
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+              From fleeting disturbance to structured civic evidence
+            </h2>
+            <p className="mt-3 text-ink-muted">
+              Urban noise often disappears before it can be documented. SHORLESS gives residents a
+              rigorous, privacy-preserving workflow to measure, report, cluster, and track recurring
+              disruptions.
+            </p>
+          </div>
+          <div className="glass-panel rounded-2xl p-4">
+            <ModifiedVehicleIllustration className="w-full h-auto" />
+            <p className="mt-3 text-center text-xs text-ink-dim">
+              Modified vehicle exhausts are a common source of noise pollution in urban areas
+            </p>
+          </div>
         </div>
 
         <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
@@ -256,6 +284,34 @@ export default function HomePage() {
               <p className="mt-2 text-sm text-ink-muted leading-relaxed">{desc}</p>
             </div>
           ))}
+        </div>
+
+        {/* Vehicle Illustrations */}
+        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <div className="glass-panel rounded-2xl p-4">
+            <VehicleImage type="motorcycle" />
+            <p className="mt-3 text-center text-xs text-ink-dim">
+              Modified motorcycle exhausts
+            </p>
+          </div>
+          <div className="glass-panel rounded-2xl p-4">
+            <VehicleImage type="car" />
+            <p className="mt-3 text-center text-xs text-ink-dim">
+              Aftermarket car exhausts
+            </p>
+          </div>
+          <div className="glass-panel rounded-2xl p-4">
+            <VehicleImage type="truck" />
+            <p className="mt-3 text-center text-xs text-ink-dim">
+              Heavy vehicle engine noise
+            </p>
+          </div>
+          <div className="glass-panel rounded-2xl p-4">
+            <VehicleImage type="bus" />
+            <p className="mt-3 text-center text-xs text-ink-dim">
+              Public transport noise
+            </p>
+          </div>
         </div>
 
         <div className="mt-16 glass-panel rounded-3xl p-8 text-center sm:p-12 shadow-glow">

@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { href: "/product", label: "Product" },
   { href: "/how-it-works", label: "How It Works" },
   { href: "/explore", label: "Noise Map" },
+  { href: "/kanpur-help", label: "Kanpur Help" },
   { href: "/impact", label: "Impact" },
   { href: "/app", label: "Citizen App" },
 ];

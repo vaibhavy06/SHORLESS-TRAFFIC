@@ -10,9 +10,12 @@ import {
   MapPin,
   Mic,
   Plus,
+  Shield,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { apiFetch, CATEGORY_LABELS, STATUS_BADGE_CLASSES, STATUS_LABELS } from "@/lib/api";
+import { LoadingState } from "@/components/LoadingState";
+import { EmptyState } from "@/components/EmptyState";
 
 interface ComplaintRow {
   id: string;
@@ -54,7 +57,7 @@ export default function CitizenHomePage() {
   };
 
   if (loading) {
-    return <div className="mx-auto max-w-6xl px-4 py-16 text-sm text-ink-muted">Loading dashboard...</div>;
+    return <LoadingState message="Loading dashboard..." />;
   }
 
   if (!user) {
@@ -95,7 +98,7 @@ export default function CitizenHomePage() {
       </div>
 
       {/* Quick Nav Cards */}
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Link href="/app/monitor" className="glass-panel rounded-2xl p-5 hover:border-lime-electric/40 transition">
           <Activity className="h-5 w-5 text-lime-electric" />
           <div className="mt-3 font-semibold text-ink">Noise Monitor</div>
@@ -116,6 +119,11 @@ export default function CitizenHomePage() {
           <div className="mt-3 font-semibold text-ink">Noise Hotspots</div>
           <div className="mt-1 text-xs text-ink-dim">Aggregated city map</div>
         </Link>
+        <Link href="/kanpur-help" className="glass-panel rounded-2xl p-5 hover:border-lime-electric/40 transition">
+          <Shield className="h-5 w-5 text-lime-electric" />
+          <div className="mt-3 font-semibold text-ink">Kanpur Help</div>
+          <div className="mt-1 text-xs text-ink-dim">Official contacts & resources</div>
+        </Link>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-12">
@@ -128,9 +136,12 @@ export default function CitizenHomePage() {
           </div>
           <div className="mt-4 space-y-3">
             {complaints.length === 0 ? (
-              <p className="py-8 text-center text-sm text-ink-dim">
+              <div className="py-8 text-center text-sm text-ink-dim">
                 You haven&apos;t submitted any reports yet.
-              </p>
+                <Link href="/app/report" className="ml-2 text-lime-electric hover:underline">
+                  Create your first report →
+                </Link>
+              </div>
             ) : (
               complaints.map((c) => (
                 <Link
@@ -162,7 +173,9 @@ export default function CitizenHomePage() {
           </div>
           <div className="mt-4 space-y-2.5 max-h-80 overflow-y-auto pr-1">
             {notifs.length === 0 ? (
-              <p className="py-8 text-center text-xs text-ink-dim">No notifications yet.</p>
+              <div className="py-8 text-center text-xs text-ink-dim">
+                No notifications yet. You'll see updates here when your reports change status.
+              </div>
             ) : (
               notifs.map((n) => (
                 <div
